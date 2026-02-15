@@ -111,8 +111,20 @@ Return as JSON with keys: estimatedReach, viralPotential, retentionScore, conten
 
     if (!geminiResponse.ok) {
       const errorText = await geminiResponse.text();
-      console.error('Gemini API error:', errorText);
-      throw new Error(`Gemini API error: ${geminiResponse.status}`);
+      console.error('AI gateway error:', geminiResponse.status, errorText);
+      if (geminiResponse.status === 402) {
+        return new Response(
+          JSON.stringify({ error: 'AI credits exhausted. Please add credits in Settings → Workspace → Usage.', success: false }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (geminiResponse.status === 429) {
+        return new Response(
+          JSON.stringify({ error: 'Rate limit reached. Please wait a moment and try again.', success: false }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      throw new Error(`AI analysis failed: ${geminiResponse.status}`);
     }
 
     const geminiData = await geminiResponse.json();
