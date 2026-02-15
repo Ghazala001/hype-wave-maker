@@ -27,11 +27,11 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get YouTube API key and Gemini API key from environment
+    // Get YouTube API key and Lovable API key from environment
     const youtubeApiKey = Deno.env.get('YOUTUBE_API_KEY');
-    const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
+    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!youtubeApiKey || !geminiApiKey) {
+    if (!youtubeApiKey || !lovableApiKey) {
       throw new Error('API keys not configured');
     }
 
@@ -93,14 +93,14 @@ Please provide:
 
 Return as JSON with keys: estimatedReach, viralPotential, retentionScore, contentSummary, viralMoments (array of {timestamp, description, startSeconds})`;
 
-    const geminiResponse = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
+    const geminiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${geminiApiKey}`,
+        'Authorization': `Bearer ${lovableApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gemini-2.0-flash',
+        model: 'google/gemini-3-flash-preview',
         messages: [
           { role: 'system', content: 'You are an expert YouTube content analyzer. Always respond with valid JSON.' },
           { role: 'user', content: analysisPrompt }
