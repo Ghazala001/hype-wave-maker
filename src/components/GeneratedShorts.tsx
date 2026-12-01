@@ -12,6 +12,7 @@ interface Short {
   endTime: number;
   timestamp: string;
   previewUrl: string;
+  watchUrl?: string;
   downloadUrl: string | null;
 }
 
@@ -23,7 +24,7 @@ const GeneratedShorts = ({ shorts }: GeneratedShortsProps) => {
   const { toast } = useToast();
 
   const handleShare = async (short: Short) => {
-    const shareUrl = short.downloadUrl || short.previewUrl;
+    const shareUrl = short.downloadUrl || short.watchUrl || short.previewUrl;
     
     if (navigator.share) {
       try {
@@ -111,10 +112,16 @@ const GeneratedShorts = ({ shorts }: GeneratedShortsProps) => {
                   <Button
                     className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white"
                     onClick={() => {
+                      if (!short.downloadUrl) {
+                        toast({
+                          title: "Download not available for YouTube links",
+                          description: "YouTube does not allow saving its videos as files. Watch the clip here, or share its link.",
+                        });
+                        return;
+                      }
                       const link = document.createElement('a');
-                      link.href = short.downloadUrl!;
+                      link.href = short.downloadUrl;
                       link.download = `${short.title}.mp4`;
-                      link.target = '_blank';
                       document.body.appendChild(link);
                       link.click();
                       document.body.removeChild(link);
@@ -139,8 +146,7 @@ const GeneratedShorts = ({ shorts }: GeneratedShortsProps) => {
       </div>
 
       <div className="text-center text-sm text-cyan-300/60">
-        <p>Note: Full video processing with effects and captions requires server-side setup.</p>
-        <p>Currently showing preview clips from original video.</p>
+        <p>Each short plays the best 30 seconds of your video, picked by AI.</p>
       </div>
     </div>
   );
