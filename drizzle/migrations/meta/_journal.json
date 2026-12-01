@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796107171252,
+      "tag": "0000_lock_video_analyses",
+      "breakpoints": true
+    }
+  ]
+}
