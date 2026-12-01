@@ -45,6 +45,8 @@ const AnalysisResults = ({ data, onNewAnalysis }: AnalysisResultsProps) => {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [generatingShorts, setGeneratingShorts] = useState(false);
   const [generatedShorts, setGeneratedShorts] = useState<any[]>([]);
+  const [platform, setPlatform] = useState<"youtube" | "instagram">("youtube");
+  const [clipLength, setClipLength] = useState<15 | 30 | 60>(30);
   const { toast } = useToast();
 
   const copyToClipboard = (text: string, index: number) => {
@@ -73,7 +75,9 @@ const AnalysisResults = ({ data, onNewAnalysis }: AnalysisResultsProps) => {
         },
         body: JSON.stringify({ 
           analysisId: data.analysisId,
-          videoId: data.videoId
+          videoId: data.videoId,
+          platform,
+          clipLength,
         }),
       });
 
@@ -312,6 +316,32 @@ const AnalysisResults = ({ data, onNewAnalysis }: AnalysisResultsProps) => {
             <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
               Our AI will automatically create 3 optimized short clips from your video's most engaging moments
             </p>
+            {data.viralMoments && data.viralMoments.length > 0 && (
+              <div className="space-y-4 mb-6">
+                <div>
+                  <p className="text-sm text-cyan-300 mb-2">Choose style</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {([["youtube", "YouTube Shorts"], ["instagram", "Instagram Reels"]] as const).map(([v, l]) => (
+                      <Button key={v} type="button" variant="outline" onClick={() => setPlatform(v)}
+                        className={platform === v ? "border-pink-400 bg-pink-500/20 text-white" : "border-cyan-500/40 text-cyan-300 bg-transparent"}>
+                        {l}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm text-cyan-300 mb-2">Clip length</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {([15, 30, 60] as const).map((v) => (
+                      <Button key={v} type="button" variant="outline" onClick={() => setClipLength(v)}
+                        className={clipLength === v ? "border-pink-400 bg-pink-500/20 text-white" : "border-cyan-500/40 text-cyan-300 bg-transparent"}>
+                        {v} seconds
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
             {data.viralMoments && data.viralMoments.length > 0 ? (
               <Button
                 size="lg"
@@ -344,6 +374,11 @@ const AnalysisResults = ({ data, onNewAnalysis }: AnalysisResultsProps) => {
       {generatedShorts.length > 0 && (
         <div id="generated-shorts">
           <GeneratedShorts shorts={generatedShorts} />
+          <div className="text-center mt-6">
+            <Button variant="outline" className="border-cyan-500/50 text-cyan-300 bg-transparent" onClick={() => setGeneratedShorts([])}>
+              Change style or length
+            </Button>
+          </div>
         </div>
       )}
     </div>

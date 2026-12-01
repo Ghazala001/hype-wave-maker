@@ -14,6 +14,8 @@ interface Short {
   previewUrl: string;
   watchUrl?: string;
   downloadUrl: string | null;
+  platform?: "youtube" | "instagram";
+  clipLength?: number;
 }
 
 interface GeneratedShortsProps {
@@ -87,9 +89,9 @@ const GeneratedShorts = ({ shorts }: GeneratedShortsProps) => {
             <Card className="relative bg-gradient-to-br from-blue-900/50 to-purple-900/30 backdrop-blur-xl border-cyan-500/30 hover:border-cyan-400/50 transition-all duration-300">
               <CardHeader>
                 <CardTitle className="text-cyan-100 text-lg">
-                  Short #{short.shortNumber}
+                  {short.platform === "instagram" ? "Reel" : "Short"} #{short.shortNumber}
                 </CardTitle>
-                <p className="text-sm text-cyan-300/60">{short.timestamp}</p>
+                <p className="text-sm text-cyan-300/60">{short.timestamp} • {short.clipLength ?? short.endTime - short.startTime}s • {short.platform === "instagram" ? "Instagram Reels" : "YouTube Shorts"}</p>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Video Preview */}
@@ -146,7 +148,7 @@ const GeneratedShorts = ({ shorts }: GeneratedShortsProps) => {
       </div>
 
       <div className="text-center text-sm text-cyan-300/60">
-        <p>Each short plays the best 30 seconds of your video, picked by AI.</p>
+        <p>Each clip plays the best moment of your video, picked by AI, in the length you chose.</p>
       </div>
     </div>
   );

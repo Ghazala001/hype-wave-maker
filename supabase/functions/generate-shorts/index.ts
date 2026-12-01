@@ -5,6 +5,8 @@ import { z } from "npm:zod@3";
 const BodySchema = z.object({
   analysisId: z.string().uuid(),
   videoId: z.string().regex(/^[A-Za-z0-9_-]{6,20}$/),
+  clipLength: z.union([z.literal(15), z.literal(30), z.literal(60)]).default(30),
+  platform: z.enum(["youtube", "instagram"]).default("youtube"),
 });
 
 const json = (body: unknown, status = 200) =>
@@ -21,7 +23,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) {
       return json({ success: false, error: "Invalid request", details: parsed.error.flatten().fieldErrors }, 400);
     }
-    const { analysisId, videoId } = parsed.data;
+    const { analysisId, videoId, clipLength, platform } = parsed.data;
     console.log("Generating shorts for analysis:", analysisId);
 
     const supabase = createClient(
@@ -53,8 +55,9 @@ Deno.serve(async (req) => {
       const moment = viralMoments[i];
       const shortNumber = i + 1;
       const startTime = Math.max(0, Math.floor(moment.startSeconds || 0));
-      const endTime = duration > 0 ? Math.min(startTime + 30, duration) : startTime + 30;
-      const title = `${analysis.video_title ?? "Video"} - Clip ${shortNumber}`;
+      const endTime = duration > 0 ? Math.min(startTime + clipLength, duration) : startTime + clipLength;
+      const label = platform === "instagram" ? "Reel" : "Short";
+      const title = `${analysis.video_title ?? "Video"} - ${label} ${shortNumber} (${clipLength}s)`;
 
       const { data: row, error: insertError } = await supabase
         .from("generated_shorts")
@@ -82,6 +85,8 @@ Deno.serve(async (req) => {
         previewUrl: `https://www.youtube.com/embed/${videoId}?start=${startTime}&end=${endTime}&rel=0`,
         watchUrl: `https://youtu.be/${videoId}?t=${startTime}`,
         downloadUrl: null,
+        platform,
+        clipLength: endTime - startTime,
       });
     }
 
